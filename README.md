@@ -1,6 +1,6 @@
-# PASS-U-PARU — Sairam Edition
+# PASS-U-PARU V3
 
-A responsive Tamil-inspired password security awareness site. Password analysis and secure random generation run locally in the visitor's browser. No backend, database or paid API is required.
+A Tamil meme powered password checker and secure password generator. This continues the existing PASS-U-PARU app and preserves its comic visual design. Password analysis and generation stay in the browser; no backend or password service is used.
 
 ## Run locally
 
@@ -11,43 +11,39 @@ npm install
 npm run dev
 ```
 
-Create a production build with `npm run build`; preview it with `npm run preview`.
-Run the browser checks with `npm run test:e2e` (install the Playwright Chromium browser once with `npx playwright install chromium`).
+Create and preview a production build with `npm run build` and `npm run preview`. Run the browser suite with `npm run test:e2e`. Install the Playwright browser once with `npx playwright install chromium` if needed.
 
-## What's included
+## Features
 
-- Local password analysis using zxcvbn, plus common-password, repetition, and sequence checks.
-- Score, zxcvbn score, character classes, pattern checks, rough entropy estimate, offline slow-hash guess-time estimate, and actionable suggestions.
-- Secure password generator using `crypto.getRandomValues()` with unbiased index selection.
-- Tamil/Tanglish reaction library and selectable meme modes, random reactions, sharing, and a filterable lightbox gallery.
-- Original, locally rendered SVG meme-style illustrations, plus locally hosted reusable photographs for TVK, Vijay Cinema, and Rajini modes. Captions are original and are not quotes; photos are not presented as endorsements.
-- Responsive layout, keyboard-operable controls, reduced-motion support, privacy explanations, and deployment configuration for Vercel.
+- English and Tamil interface text in `src/data/translations.js`; switching is instant and only the language preference is saved.
+- Client-side zxcvbn password analysis, common-password and pattern warnings, score, entropy estimate, guess-time explanation, and beginner-friendly recommendations.
+- Cryptographically secure generator using `crypto.getRandomValues()`, with 8–64 character length, case/digit/symbol controls, ambiguous-character exclusion, copy, and CHECK IT.
+- 100 Tamil/Tanglish/English reaction captions (20 per strength), category modes, random selection without immediate repetition, and strength-based reactions.
+- Filterable photo and reaction gallery, share sheet/WhatsApp caption sharing, caption copy, and PNG download for categories with verified local photos. Shared content never contains the checked password. Attribution is included with shared/downloaded photos.
+- Responsive comic-style interface, keyboard focus styles, photo loading fallback, and reduced-motion support.
 
-## Meme illustrations and categories
+## Photo library
 
-Most gallery cards are original SVG illustrations rendered by `src/components/MemeArt.jsx`, so the page does not depend on fragile remote image links. Reaction captions live in `src/data/reactions.js`. Add or edit caption variations there. Add a new illustrated character style by extending `faces` and `categoryFace` in `MemeArt.jsx` and `reactions.js` respectively.
+The app includes **16 distinct licensed photographs**: ten Vijay event photographs, one TVK politician photograph, and five Rajinikanth photographs. They are locally hosted under `public/memes/`; the photo manifest includes the source, license, credit and alt text. The gallery displays **PHOTO NEEDED** rather than an illustration when a category has no verified image.
 
-Three locally hosted photographs are included. Each card links to its source/license and falls back to an SVG illustration if its image file fails to load:
+See [public/memes/README.md](public/memes/README.md) for the image-by-image sources and remaining photo target. Current category status: Thalapathy 10/10; TVK 1/10; Vadivelu 0/10; Rajinikanth 5/5; Goundamani/Senthil 0/5; General Tamil 0/10. **34 images remain to reach the requested 50**, and no cinema screenshots or scraped social images are included.
 
-- `public/memes/vijay/vijay-us-consulate.jpg`: U.S. Consulate General Chennai, 2013; public domain as a U.S. Department of State employee work ([Commons file/license](https://commons.wikimedia.org/wiki/File:Tamil_Film_actor_Vijay_Celebrating_World_Environment_Day_at_the_U.S._Consulate_Chennai_18.jpg)).
-- `public/memes/tvk/venkataramanan-tvk.png`: P. Venkataramanan, sourced from the TVK website and dedicated CC0 by the Commons contributor ([Commons file/license](https://commons.wikimedia.org/wiki/File:P._Venkataramanan-TVK.png)). This photo is only used in TVK mode and does not imply endorsement.
-- `public/memes/rajini/rajinikanth-airport.jpg`: Bollywood Hungama, 2024; Creative Commons Attribution 3.0 ([Commons file/license](https://commons.wikimedia.org/wiki/File:Rajinikanth_snapped_at_the_airport.jpg)). The card links back to the source/license and credits the photographer.
+## Privacy and password analysis
 
-If you have authorized, licensed, or user-provided images to use, put optimized WebP files under `public/memes/` using the folders `vijay/`, `tvk/`, `vijay-cinema/`, `vadivelu/`, `rajini/`, `goundamani/`, `general/`, and `fallback/`. Reference them from a curated manifest, record the source/license and attribution with each asset, and keep an illustration as the `onError` fallback. Never use an image you do not have permission to distribute. Category labels do not imply endorsement or a real quote.
+The checker stores password state only in React memory while the page is open. It does not send passwords in network requests or write them to localStorage, sessionStorage, cookies, logs, share text, share images or URLs. Only the interface language is saved. Use Clear or close the tab to discard the entered password.
 
-## Privacy notes
+The score is an educational estimate based on zxcvbn plus visible pattern checks. Guess times depend on one offline slow-hash scenario; they do not promise real-world safety. The zxcvbn estimator is deferred until a password is entered and retained as its own production chunk. Its dictionary is still large: approximately 820 KB minified (393 KB gzip), which triggers Vite's size warning. The attempted modular replacement made the deferred transfer larger and was rejected to preserve the fuller estimator. Gallery images are lazy-loaded; the current local photo files total about 3 MB.
 
-The checker has no network integration and does not write password values to storage, cookies, URLs, or logs. Password state is held in React memory while the page is open and cleared by the Clear button or on unmount. Sharing actions include the reaction caption, strength, and site URL only, never the checked password. The browser still downloads the app's JavaScript and font files; no password is part of those requests.
+## Vercel deployment
 
-The zxcvbn dictionary is code-split and fetched only after the user starts a password check or generates a password. Its production chunk is about 820 KB uncompressed (about 393 KB gzip), and Vite reports this deferred chunk in its size warning. The initial app entry is about 253 KB uncompressed (about 81 KB gzip), with Framer Motion in its own 135 KB (45 KB gzip) chunk.
+The existing Vite deployment setup is retained in `vercel.json`.
 
-The score is an educational heuristic based on zxcvbn's model plus transparent pattern checks; it is not a probability of compromise. Guess-time estimates assume one zxcvbn offline slow-hash scenario and do not predict a specific attack. Actual risk varies with the stored hash, attacker resources, rate limits, and other defenses.
+1. Import `mathiyanbu/sairam-password` in Vercel and select the repository's `main` branch.
+2. Use the Vite framework preset (or configure install command `npm install`, build command `npm run build`, and output directory `dist`).
+3. No environment variables are required. Deploy after the production build succeeds.
 
-## Deploy to Vercel
+The site has no server routes or secrets to configure. The deployment status must be checked in Vercel after push; a successful local build alone does not confirm a live deployment.
 
-1. Push this folder to a GitHub repository.
-2. Import that repository in Vercel.
-3. Use the Vite defaults: build command `npm run build`, output directory `dist`.
-4. Deploy. `vercel.json` includes a single-page application rewrite.
+## SEO metadata
 
-The GitHub link in the footer is a placeholder; replace it in `src/components/Footer.jsx` with the published repository URL.
+`index.html` sets the title, description, theme color, Open Graph/Twitter metadata, and social preview image and SVG favicon. The preview is `public/og-image.png` (1200×630).
