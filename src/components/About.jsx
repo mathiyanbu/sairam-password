@@ -1,0 +1,4 @@
+import { Heart, ShieldCheck } from 'lucide-react'
+export default function About() {
+  return <section className="section container about-section" id="about"><div className="about-card"><div className="about-mark"><ShieldCheck size={27}/></div><div className="about-copy"><span className="section-kicker">ABOUT THE PROJECT</span><h2>Security can be <span>serious</span><br/>without being boring.</h2><p>PASS-U-PARU is a fun cybersecurity awareness project that helps people understand password security through interactive analysis and original Tamil meme-style illustrations.</p><div className="about-edition">SAIRAM EDITION <span/> Made for the Tamil tech community</div><small>Independent community project. Not affiliated with or endorsed by any college, organization or public figure.</small></div><div className="about-stamp"><span>PASS</span><ShieldCheck size={45}/><span>U-PARU</span></div></div></section>
+}

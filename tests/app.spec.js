@@ -1,0 +1,93 @@
+import { test, expect } from '@playwright/test'
+
+async function expectLocalPhoto(page, path) {
+  const image = page.locator('#checker .licensed-portrait')
+  await expect(image).toHaveAttribute('src', path)
+  await expect.poll(() => image.evaluate((node) => node.complete && node.naturalWidth > 0)).toBe(true)
+}
+
+test('checker, meme modes, generator, gallery, and password privacy', async ({ page }) => {
+  const secret = 'P@ruBrowserOnly-NotForShare-57!'
+  const requests = []
+  const consoleMessages = []
+  page.on('request', (request) => requests.push(`${request.url()} ${request.postData() || ''}`))
+  page.on('console', (message) => consoleMessages.push(message.text()))
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (text) => { window.__clipboard = text } } })
+    Object.defineProperty(navigator, 'share', { configurable: true, value: async (data) => { window.__share = data } })
+  })
+  await page.goto('/')
+  const password = page.getByLabel('YOUR PASSWORD')
+  await password.fill('123456')
+  await expect(page.locator('.strength-pill')).toContainText('VERY WEAK')
+  await expect(page.locator('.meter-meta strong')).toContainText('0')
+  await expect(page.locator('.warning-box')).toContainText('commonly used')
+  await expect(page.locator('.suggestions')).toContainText('QUICK WINS')
+  await page.getByRole('button', { name: 'Show password' }).click()
+  await expect(password).toHaveAttribute('type', 'text')
+  await password.fill(secret)
+  await expect(page.locator('.reaction-quote h4')).toBeVisible()
+  await page.getByRole('button', { name: /SHARE/ }).click()
+  const shared = await page.evaluate(() => JSON.stringify(window.__share || {}))
+  expect(shared).not.toContain(secret)
+  await page.getByRole('button', { name: 'Copy meme caption' }).click()
+  expect(await page.evaluate(() => window.__clipboard)).not.toContain(secret)
+  expect(await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage, cookies: document.cookie }))).not.toContain(secret)
+  expect(await page.evaluate(() => location.href)).not.toContain(secret)
+  expect(requests.join('\n')).not.toContain(secret)
+  expect(consoleMessages.join('\n')).not.toContain(secret)
+
+  await page.locator('#checker-category').selectOption('TVK')
+  await expect(page.locator('.reaction-quote span')).toContainText('TVK MODE')
+  await expectLocalPhoto(page, '/memes/tvk/venkataramanan-tvk.png')
+  await page.locator('#checker-category').selectOption('Thalapathy')
+  await expect(page.locator('.reaction-quote span')).toContainText('Thalapathy MODE')
+
+  await page.getByRole('button', { name: /GENERATE SECURE PASSWORD/ }).click()
+  const generated = (await page.locator('.generated-output').innerText()).trim()
+  expect(generated).toHaveLength(20)
+  await expect(page.locator('.generated-score b')).toContainText(/STRONG/)
+  await page.getByRole('button', { name: 'Copy generated password' }).click()
+  expect(await page.evaluate(() => window.__clipboard)).toBe(generated)
+  await page.getByRole('button', { name: 'CHECK IT' }).click()
+  await expect(password).toHaveValue(generated)
+
+  await page.locator('#gallery').scrollIntoViewIfNeeded()
+  await expect(page.locator('.gallery-item')).toHaveCount(40)
+  await page.getByRole('button', { name: 'TVK', exact: true }).click()
+  const tvkCards = await page.locator('.gallery-item').count()
+  expect(tvkCards).toBeGreaterThan(0)
+  expect(tvkCards).toBeLessThan(40)
+  await expect(page.locator('.gallery-caption span').first()).toContainText('TVK ·')
+  for (const filter of ['Thalapathy', 'Vijay Cinema', 'Vadivelu', 'Rajini', 'Goundamani', 'General Tamil']) {
+    await page.getByRole('button', { name: filter, exact: true }).click()
+    const items = page.locator('.gallery-item')
+    expect(await items.count(), `${filter} filter`).toBeGreaterThan(0)
+    await expect(page.locator('.gallery-caption span').first()).toContainText(`${filter} ·`)
+  }
+  await page.getByRole('button', { name: 'All Memes' }).click()
+  await expect(page.locator('.gallery-item')).toHaveCount(40)
+  await page.getByRole('button', { name: 'RANDOM MEME' }).click()
+  await expect(page.locator('.lightbox-card')).toBeVisible()
+  await page.getByRole('button', { name: 'Close preview' }).click()
+  await page.locator('#checker-category').selectOption('Vijay Cinema')
+  await expectLocalPhoto(page, '/memes/vijay/vijay-us-consulate.jpg')
+  await page.locator('#checker-category').selectOption('Rajini')
+  await expectLocalPhoto(page, '/memes/rajini/rajinikanth-airport.jpg')
+  await page.locator('#checker-category').selectOption('Random')
+  const firstReaction = await page.locator('.reaction-quote h4').innerText()
+  await page.getByRole('button', { name: 'RANDOM REACTION' }).click()
+  await expect.poll(() => page.locator('.reaction-quote h4').innerText()).not.toBe(firstReaction)
+  await page.getByRole('button', { name: 'Clear password' }).click()
+  await expect(password).toHaveValue('')
+})
+
+test('mobile navigation works without horizontal overflow', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Open menu' }).click()
+  await expect(page.locator('.nav-links')).toHaveClass(/nav-open/)
+  await page.locator('.nav-links').getByRole('link', { name: 'About' }).click()
+  await expect(page.locator('.nav-links')).not.toHaveClass(/nav-open/)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
+})

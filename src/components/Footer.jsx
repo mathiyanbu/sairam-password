@@ -1,0 +1,4 @@
+import { Github, Heart, ShieldCheck } from 'lucide-react'
+export default function Footer() {
+  return <footer className="footer"><div className="container footer-main"><a className="brand" href="#home"><span className="brand-mark"><ShieldCheck size={21}/></span><span><b>PASS-U-PARU</b><small>Un Security Un Kai-la!</small></span></a><div className="footer-links"><a href="#home">Home</a><a href="#checker">Password Checker</a><a href="#gallery">Meme Gallery</a><a href="#generator">Password Generator</a><a href="#about">About</a><a href="#privacy">Privacy</a></div><a className="github-link" href="https://github.com/your-username/sairam-pass-u-paru" target="_blank" rel="noreferrer"><Github size={16}/> GitHub <span>↗</span></a></div><div className="container footer-bottom"><span>© 2026 PASS-U-PARU · SAIRAM EDITION</span><span>Made with <Heart size={12} fill="currentColor"/> in Tamil Nadu.</span><span>MEME ART: ORIGINAL ILLUSTRATIONS</span></div></footer>
+}
