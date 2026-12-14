@@ -1,6 +1,6 @@
 # PASS-U-PARU licensed meme photos
 
-Keep photographs in the category folders below. Add each local filename, exact source page, license, credit, descriptive alt text and mood to `src/data/memes.js`. The UI and exported images retain the source and license attribution.
+This is the legacy, locally hosted photo archive and its provenance record. The current PASS-U-PARU UI and PNG exports use emoji and text artwork only; they do not load these photographs or depend on external photo URLs. Keep these files and their source/license notes for provenance. If photographs are ever reintroduced, verify the reuse terms and attribution before connecting them to the UI.
 
 ## Verified images currently included
 

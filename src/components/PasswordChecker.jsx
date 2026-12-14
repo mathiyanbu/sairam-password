@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Check, Clipboard, Download, Eye, EyeOff, KeyRound, RotateCcw, Shield, ShieldCheck, X } from 'lucide-react'
 import { analyzePassword, loadZxcvbn } from '../utils/passwordAnalyzer'
 import { chooseReaction } from '../data/reactions'
-import { memeForReaction } from '../data/memes'
 import { categoryLabel, t } from '../data/translations'
 import { downloadMemePng, shareMeme, whatsappShareUrl } from '../utils/memeSharing'
 import SecurityAnalysis from './SecurityAnalysis'
@@ -37,17 +36,17 @@ export default function PasswordChecker({ generatedPassword = '', lang = 'EN' })
   const clear = () => { setPassword(''); setVisible(false); inputRef.current?.focus() }
   const share = async () => {
     if (!reaction) return
-    try { await shareMeme({ ...memeForReaction(reaction, reactionCategory), ...reaction, tamilCaption: reaction.taNative, tanglishCaption: reaction.tanglish, category: reactionCategory, strength: analysis.name }) } catch { /* User may dismiss the native share sheet. */ }
+    try { await shareMeme({ ...reaction, tamilCaption: reaction.tanglish, tanglishCaption: reaction.tanglish, category: reactionCategory, strength: analysis.name }) } catch { /* User may dismiss the native share sheet. */ }
   }
   const copy = async () => {
     if (!reaction) return
-    const text = `${reaction.taNative}\n${reaction.tanglish}\n${reaction.en}\n${reactionCategory} · ${analysis.name}\nPASS-U-PARU — ${window.location.origin}`
+    const text = `${reaction.tanglish}\n${reaction.en}\n${reactionCategory} - ${analysis.name}\nPASS-U-PARU - ${window.location.origin}`
     try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1500) } catch { setCopied(false) }
   }
   const download = async () => {
     if (!reaction) return
-    const meme = { ...memeForReaction(reaction, reactionCategory), ...reaction, category: reactionCategory, strength: analysis.name }
-    try { await downloadMemePng(meme); setDownloadStatus('PNG downloaded') } catch { setDownloadStatus('Add a verified photo to enable PNG download') }
+    const meme = { ...reaction, tamilCaption: reaction.tanglish, category: reactionCategory, strength: analysis.name }
+    try { await downloadMemePng(meme); setDownloadStatus('PNG downloaded') } catch { setDownloadStatus('Could not create meme PNG') }
     setTimeout(() => setDownloadStatus(''), 2500)
   }
 
@@ -64,8 +63,8 @@ export default function PasswordChecker({ generatedPassword = '', lang = 'EN' })
           <div className="reaction-head"><div><span className="section-kicker">{t(lang, 'reactionTitle')}</span><h3>{t(lang, 'reactionHeading')}</h3></div><span className="reaction-spark">✳</span></div>
           {empty ? <div className="reaction-empty"><b>{t(lang, 'waiting')}</b><p>{t(lang, 'waitingText')}</p></div> : <AnimatePresence mode="wait"><motion.div key={`${reaction?.id}-${reaction?.category}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: .18 }}>
             <MemeArt reaction={reaction} category={reactionCategory} showCaption={false} lang={lang}/>
-            <div className="reaction-quote"><div className="quote-mark">“</div><div><h4>{lang === 'TA' ? reaction?.taNative : reaction?.ta}</h4><p>{reaction?.en}</p><span>{reaction?.tanglish || reaction?.ta} · {categoryLabel(lang, category)} MODE · {lang === 'TA' ? t(lang, analysis.name === 'VERY WEAK' ? 'veryWeak' : analysis.name.replace(' ', '').toLowerCase()) : analysis.name}</span></div></div>
-            <div className="reaction-actions"><button className="btn btn-outline" onClick={() => refreshReaction()}><RotateCcw size={14}/> {t(lang, 'randomReaction')}</button><button className="btn btn-outline reaction-share" onClick={share}><span>↗</span> {t(lang, 'share')}</button><a className="btn btn-outline" href={whatsappShareUrl({ ...memeForReaction(reaction, reactionCategory), ...reaction, tamilCaption: reaction?.taNative || '', tanglishCaption: reaction?.tanglish || '', category: reactionCategory, strength: analysis.name })} target="_blank" rel="noreferrer" aria-label={t(lang, 'shareWhatsApp')}>WhatsApp</a><button className="btn btn-icon-outline" onClick={copy} aria-label={t(lang, 'copyCaption')}>{copied ? <Check size={16}/> : <Clipboard size={15}/>}</button><button className="btn btn-icon-outline" onClick={download} aria-label={t(lang, 'downloadPng')}><Download size={15}/></button></div>{downloadStatus && <small role="status">{downloadStatus}</small>}
+            <div className="reaction-quote"><div className="quote-mark">“</div><div><h4>{lang === 'TA' ? reaction?.tanglish : reaction?.en}</h4><p>{lang === 'TA' ? reaction?.en : reaction?.tanglish}</p><span>{categoryLabel(lang, category)} MODE · {lang === 'TA' ? t(lang, analysis.name === 'VERY WEAK' ? 'veryWeak' : analysis.name.replace(' ', '').toLowerCase()) : analysis.name}</span></div></div>
+            <div className="reaction-actions"><button className="btn btn-outline" onClick={() => refreshReaction()}><RotateCcw size={14}/> Random Roast</button><button className="btn btn-outline reaction-share" onClick={share}><span>↗</span> {t(lang, 'share')}</button><a className="btn btn-outline" href={whatsappShareUrl({ ...reaction, tamilCaption: reaction?.tanglish || '', tanglishCaption: reaction?.tanglish || '', category: reactionCategory, strength: analysis.name })} target="_blank" rel="noreferrer" aria-label={t(lang, 'shareWhatsApp')}>WhatsApp</a><button className="btn btn-icon-outline" onClick={copy} aria-label={t(lang, 'copyCaption')}>{copied ? <Check size={16}/> : <Clipboard size={15}/>}</button><button className="btn btn-icon-outline" onClick={download} aria-label={t(lang, 'downloadPng')}><Download size={15}/></button></div>{downloadStatus && <small role="status">{downloadStatus}</small>}
           </motion.div></AnimatePresence>}
           <label className="category-label" htmlFor="checker-category">{t(lang, 'memeMode')}</label>
           <select id="checker-category" className="select-control" value={category} onChange={(e) => { setCategory(e.target.value); if (password) refreshReaction(e.target.value, analysis.name) }}>{['Random', 'Thalapathy', 'TVK', 'Vijay Cinema', 'Vadivelu', 'Rajini', 'Goundamani', 'General Tamil'].map((v) => <option key={v} value={v}>{categoryLabel(lang, v)}</option>)}</select>

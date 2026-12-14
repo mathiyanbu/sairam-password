@@ -56,7 +56,7 @@ test('secure generator uses Web Crypto and honors length and character controls'
   expect(probe).toHaveLength(16)
 })
 
-test('photo reactions download and share without including the checked password', async ({ page }) => {
+test('emoji reactions download and share without including the checked password', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (text) => { window.__clipboard = text } } })
     Object.defineProperty(navigator, 'share', { configurable: true, value: async (data) => { window.__shared = { title: data.title, text: data.text, fileNames: (data.files || []).map((file) => file.name) } } })
@@ -66,45 +66,15 @@ test('photo reactions download and share without including the checked password'
   const secret = 'NeverShareThis-69!'
   await page.getByLabel('YOUR PASSWORD').fill(secret)
   await page.locator('#checker-category').selectOption('Thalapathy')
-  await expect(page.locator('#checker .licensed-portrait')).toHaveJSProperty('naturalWidth', 960)
   await page.getByRole('button', { name: /SHARE/ }).click()
   await expect.poll(() => page.evaluate(() => JSON.stringify(window.__shared || {}))).toContain('pass-u-paru-reaction.png')
   const shared = await page.evaluate(() => JSON.stringify(window.__shared))
   expect(shared).not.toContain(secret)
-  expect(shared).toContain('commons.wikimedia.org')
+  expect(shared).toContain('Thalapathy')
   const downloadPromise = page.waitForEvent('download')
   await page.locator('#checker').getByRole('button', { name: 'Download meme reaction as PNG' }).click()
   const downloaded = await downloadPromise
   expect(downloaded.suggestedFilename()).toBe('pass-u-paru-thalapathy.png')
-})
-
-test('all local meme photos load and a failed photograph uses the labeled fallback', async ({ page }) => {
-  await page.goto('/')
-  for (const frame of ['10', '11', '12', '13', '14', '15', '16', '17', '19']) {
-    const response = await page.request.get(new URL(`/memes/vijay/vijay-event-${frame}.jpg`, page.url()).toString())
-    expect(response.ok(), `Vijay public photo ${frame} exists locally`).toBe(true)
-    expect(response.headers()['content-type']).toContain('image/jpeg')
-  }
-  for (const photo of ['rajinikanth-may-2018.jpg', 'rajinikanth-felicitates-writer-kalaignanam.jpg', 'rajinikanth-at-the-inauguration-of-mgr-statue.jpg', 'rajinikanth-during-audio-release-of-robot.jpg']) {
-    const response = await page.request.get(new URL(`/memes/rajini/${photo}`, page.url()).toString())
-    expect(response.ok(), `Rajinikanth photo ${photo} exists locally`).toBe(true)
-    expect(response.headers()['content-type']).toContain('image/jpeg')
-  }
-  await expect(page.locator('.gallery-item').first()).toBeAttached()
-  await page.locator('#gallery').scrollIntoViewIfNeeded()
-  const photoResults = await page.evaluate(async () => {
-    const images = [...document.querySelectorAll('#gallery img.meme-photo')]
-    await Promise.all(images.map((image) => { image.loading = 'eager'; return image.decode().catch(() => null) }))
-    return images.map((image) => ({ src: image.getAttribute('src'), width: image.naturalWidth, alt: image.alt }))
-  })
-  expect(photoResults.length).toBeGreaterThan(0)
-  expect(photoResults.every((image) => image.width > 0 && image.alt)).toBe(true)
-  await expect(page.locator('#gallery .gallery-source a').first()).toHaveAttribute('href', /commons\.wikimedia\.org/)
-  await page.getByLabel('YOUR PASSWORD').fill('fallback-check-42')
-  await page.locator('#checker-category').selectOption('Thalapathy')
-  await page.locator('#checker .licensed-portrait').evaluate((image) => { image.src = '/memes/not-a-real-photo.webp' })
-  await expect(page.locator('#checker .meme-upload-placeholder')).toContainText('PHOTO NEEDED')
-  await expect(page.locator('#checker .reaction-quote h4')).toBeVisible()
 })
 
 test('reaction gallery mode controls have accessible names and remain usable on mobile', async ({ page }) => {

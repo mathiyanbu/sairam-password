@@ -1,10 +1,5 @@
 import { test, expect } from '@playwright/test'
 
-async function expectLocalPhoto(page, path) {
-  const image = page.locator('#checker .licensed-portrait')
-  await expect(image).toHaveAttribute('src', path)
-  await expect.poll(() => image.evaluate((node) => node.complete && node.naturalWidth > 0)).toBe(true)
-}
 
 test('checker, meme modes, generator, gallery, and password privacy', async ({ page }) => {
   const secret = 'P@ruBrowserOnly-NotForShare-57!'
@@ -39,7 +34,6 @@ test('checker, meme modes, generator, gallery, and password privacy', async ({ p
 
   await page.locator('#checker-category').selectOption('TVK')
   await expect(page.locator('.reaction-quote span')).toContainText('TVK MODE')
-  await expectLocalPhoto(page, '/memes/tvk/venkataramanan-tvk.png')
   await page.locator('#checker-category').selectOption('Thalapathy')
   await expect(page.locator('.reaction-quote span')).toContainText('Thalapathy MODE')
 
@@ -58,25 +52,23 @@ test('checker, meme modes, generator, gallery, and password privacy', async ({ p
   const tvkCards = await page.locator('.gallery-item').count()
   expect(tvkCards).toBeGreaterThan(0)
   expect(tvkCards).toBeLessThan(40)
-  await expect(page.locator('.gallery-caption span').first()).toContainText('TVK ·')
+  await expect(page.locator('.gallery-caption span').first()).toContainText('TVK')
   for (const filter of ['Thalapathy', 'Vijay Cinema', 'Vadivelu', 'Rajini', 'Goundamani', 'General Tamil']) {
     await page.getByRole('button', { name: filter, exact: true }).click()
     const items = page.locator('.gallery-item')
     expect(await items.count(), `${filter} filter`).toBeGreaterThan(0)
-    await expect(page.locator('.gallery-caption span').first()).toContainText(`${filter} ·`)
+    await expect(page.locator('.gallery-caption span').first()).toContainText(filter)
   }
   await page.getByRole('button', { name: 'All Memes' }).click()
   await expect(page.locator('.gallery-item')).toHaveCount(40)
-  await page.getByRole('button', { name: 'RANDOM MEME' }).click()
+  await page.locator('#gallery').getByRole('button', { name: 'Random Roast' }).click()
   await expect(page.locator('.lightbox-card')).toBeVisible()
   await page.getByRole('button', { name: 'Close preview' }).click()
   await page.locator('#checker-category').selectOption('Vijay Cinema')
-  await expectLocalPhoto(page, '/memes/vijay/vijay-us-consulate.jpg')
   await page.locator('#checker-category').selectOption('Rajini')
-  await expectLocalPhoto(page, '/memes/rajini/rajinikanth-airport.jpg')
   await page.locator('#checker-category').selectOption('Random')
   const firstReaction = await page.locator('.reaction-quote h4').innerText()
-  await page.getByRole('button', { name: 'RANDOM REACTION' }).click()
+  await page.locator('#checker').getByRole('button', { name: 'Random Roast' }).click()
   await expect.poll(() => page.locator('.reaction-quote h4').innerText()).not.toBe(firstReaction)
   await page.getByRole('button', { name: 'Clear password' }).click()
   await expect(password).toHaveValue('')

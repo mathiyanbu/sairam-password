@@ -78,6 +78,43 @@ const build = (strength, entry, index) => ({ ta: entry[0], tanglish: entry[0], e
 export const reactions = Object.fromEntries(Object.entries(baseLines).map(([strength, entries]) => [strength, entries.map((entry, index) => build(strength, entry, index))]))
 export const captionVariants = Object.fromEntries(Object.keys(baseLines).map((strength) => [strength, [...baseLines[strength], ...extras[strength]].map((entry, index) => build(strength, entry, index))]))
 
+const personalityRoasts = {
+  'VERY WEAK': [
+    ['Password-a idhu? Bro, enna idhu?', 'BRO WHAT IS THIS?'],
+    ['Hackers already celebrate pannitu irukkaanga!', 'HACKERS ARE ALREADY CELEBRATING.'],
+    ['Indha password-ku lawyer venum boss!', 'THIS PASSWORD NEEDS A LAWYER.'],
+    ['Kuzhandhai kooda easy-ah guess pannidum!', 'EVEN A TODDLER COULD GUESS THIS.'],
+  ],
+  WEAK: [
+    ['Vaazhkai full-ah idha nambi vechurukkiya?', 'BRO IS TRUSTING HIS ENTIRE LIFE TO THIS?'],
+    ['Cybersecurity chat-la irundhu veliya pochu!', 'CYBERSECURITY LEFT THE CHAT.'],
+    ['Idhu password illa, open invitation!', "THIS IS NOT A PASSWORD. IT'S AN INVITATION."],
+  ],
+  FAIR: [
+    ['Nalla improve aagudhu, continue pannu!', "YOU'RE GETTING THERE."],
+    ['Paravala boss, aana vera level illa!', 'NOT BAD, NOT GREAT.'],
+    ['Hackers rendu thadava yosikka vendiyirukkum!', 'HACKERS MIGHT NEED A SECOND.'],
+  ],
+  STRONG: [
+    ['Okay boss, unna paakrom!', 'OKAY, WE SEE YOU!'],
+    ['Idhu nijamaave nalla irukku!', "THAT'S ACTUALLY PRETTY GOOD."],
+    ['Security game semma strong aagudhu!', 'SECURITY GAME IS GETTING STRONG.'],
+  ],
+  'VERY STRONG': [
+    ['Absolute legend, vera level!', 'ABSOLUTE LEGEND.'],
+    ['Nee vera maari build aagirukka!', 'BUILT DIFFERENT.'],
+    ['Security council full approval!', 'THE SECURITY COUNCIL APPROVES.'],
+  ],
+}
+
+for (const [strength, lines] of Object.entries(personalityRoasts)) {
+  lines.forEach(([tanglish, en], index) => {
+    for (const item of [reactions[strength][index], captionVariants[strength][index]]) {
+      Object.assign(item, { ta: tanglish, tanglish, en, taNative: tanglish })
+    }
+  })
+}
+
 export function chooseReaction(strength, category = 'Random', previousId = '') {
   const group = captionVariants[strength] || captionVariants['VERY WEAK']
   let candidates = group.filter((item) => item.id !== previousId)

@@ -1,21 +1,38 @@
-import { memo, useEffect, useState } from 'react'
-import { ImagePlus } from 'lucide-react'
+import { memo } from 'react'
 import { motion } from 'framer-motion'
-import { memeForReaction } from '../data/memes'
 import { categoryLabel, t } from '../data/translations'
 
-const MemeArt = memo(function MemeArt({ reaction, category, compact = false, onShare, showShare = true, showCaption = true, lang = 'EN' }) {
-  const meme = memeForReaction(reaction, category)
-  const [photoFailed, setPhotoFailed] = useState(false)
-  const hasPhoto = Boolean(meme.image) && !photoFailed
-  const moodKeys = { 'public event': 'moodPublicEvent', 'public figure': 'moodPublicFigure', 'public appearance': 'moodPublicAppearance', 'airport photograph': 'moodAirport', reaction: 'moodReaction' }
-  useEffect(() => { setPhotoFailed(false) }, [meme.image])
-  return <motion.figure initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={`meme-art ${compact ? 'meme-art-compact' : ''} ${hasPhoto ? 'has-photo' : 'needs-photo'}`}>
-    <div className="meme-photo-frame">{hasPhoto ? <img className="licensed-portrait meme-photo" src={meme.image} alt={meme.alt} loading="lazy" decoding="async" onError={() => setPhotoFailed(true)}/> : <div className="meme-upload-placeholder" role="img" aria-label={`${t(lang, 'photoNeeded')}: ${categoryLabel(lang, category)}`}><ImagePlus size={compact ? 25 : 38}/><b>{t(lang, 'photoNeeded')}</b><span>{categoryLabel(lang, category)}</span><small>{t(lang, 'addLicensedImage')}<br/><code>{meme.uploadFolder}</code></small></div>}<span className="photo-mood">{t(lang, moodKeys[meme.mood] || 'moodReaction')}</span></div>
-    <figcaption className={`meme-caption-strip ${showCaption ? '' : 'meme-credit-only'}`}>
-      {showCaption && <><div className="meme-caption-meta"><span>{categoryLabel(lang, category)}</span><b>{lang === 'TA' ? t(lang, meme.strength === 'VERY WEAK' ? 'veryWeak' : meme.strength.replace(' ', '').toLowerCase()) : meme.strength}</b></div><strong className="meme-caption-ta">{reaction?.taNative || meme.tamilCaption}</strong><span className="meme-caption-tanglish">{reaction?.tanglish || reaction?.ta || meme.tamilCaption}</span><span className="meme-caption-en">{meme.englishCaption}</span></>}
-      <div className="meme-caption-bottom">{hasPhoto ? compact ? <span className="meme-credit">{meme.credit} · {meme.license}</span> : <a className="meme-credit" href={meme.source} target="_blank" rel="noreferrer">{meme.credit} · {meme.license} ↗</a> : <span className="meme-credit">{t(lang, 'verifiedPhotoMissing')}</span>}{showCaption && showShare && <button type="button" className="meme-share-button" onClick={() => onShare?.(meme)} aria-label={`${t(lang, 'shareReaction')} ${category}`}>{t(lang, 'share')} ↗</button>}</div>
-    </figcaption>
+const strengthCharacter = {
+  'VERY WEAK': ['💀', 'Skull', 'brutal'],
+  WEAK: ['🤡', 'Clown', 'embarrassed'],
+  FAIR: ['🤨', 'Side eye', 'thinking'],
+  STRONG: ['😎', 'Chad', 'cool'],
+  'VERY STRONG': ['🗿', 'Sigma', 'legendary'],
+}
+
+const MemeArt = memo(function MemeArt({ reaction, category, compact = false, showCaption = true, lang = 'EN' }) {
+  const [defaultEmoji, defaultPersona, animation] = strengthCharacter[reaction?.strength] || ['🐸', 'Frog', 'random']
+  const emoji = reaction?.emoji || defaultEmoji
+  const persona = reaction?.persona || defaultPersona
+  return <motion.figure
+    key={`${reaction?.id || 'empty'}-${reaction?.strength || ''}`}
+    initial={{ opacity: 0, y: 8, scale: .97 }}
+    animate={{ opacity: 1, y: 0, scale: 1 }}
+    transition={{ type: 'spring', stiffness: 280, damping: 20 }}
+    className={`meme-art emoji-meme ${compact ? 'meme-art-compact' : ''} mood-${animation}`}
+    aria-label={`${persona} reaction`}
+  >
+    <div className="emoji-meme-stage" aria-hidden="true">
+      <span className="comic-burst">{reaction?.strength === 'VERY WEAK' ? 'OUCH!' : reaction?.strength === 'VERY STRONG' ? 'MASS!' : 'AYYO!'}</span>
+      <span className="emoji-character" role="img" aria-label={persona}>{emoji}</span>
+      <span className="emoji-persona">{persona}</span>
+      <span className="emoji-spark spark-a">✦</span><span className="emoji-spark spark-b">✷</span>
+    </div>
+    {showCaption && <figcaption className="meme-caption-strip emoji-caption-strip">
+      <div className="meme-caption-meta"><span>{categoryLabel(lang, category)}</span><b>{lang === 'TA' ? t(lang, reaction?.strength === 'VERY WEAK' ? 'veryWeak' : reaction?.strength?.replace(' ', '').toLowerCase()) : reaction?.strength}</b></div>
+      <strong className="meme-caption-ta">{lang === 'TA' ? reaction?.tanglish || reaction?.ta : reaction?.en}</strong>
+      {lang === 'TA' && <span className="meme-caption-en">{reaction?.en}</span>}
+    </figcaption>}
   </motion.figure>
 })
 

@@ -18,21 +18,20 @@ Create and preview a production build with `npm run build` and `npm run preview`
 - English and Tamil interface text in `src/data/translations.js`; switching is instant and only the language preference is saved.
 - Client-side zxcvbn password analysis, common-password and pattern warnings, score, entropy estimate, guess-time explanation, and beginner-friendly recommendations.
 - Cryptographically secure generator using `crypto.getRandomValues()`, with 8–64 character length, case/digit/symbol controls, ambiguous-character exclusion, copy, and CHECK IT.
-- 100 Tamil/Tanglish/English reaction captions (20 per strength), category modes, random selection without immediate repetition, and strength-based reactions.
-- Filterable photo and reaction gallery, share sheet/WhatsApp caption sharing, caption copy, and PNG download for categories with verified local photos. Shared content never contains the checked password. Attribution is included with shared/downloaded photos.
-- Responsive comic-style interface, keyboard focus styles, photo loading fallback, and reduced-motion support.
+- 100 original Tamil/Tanglish/English reaction captions (20 per strength), category modes, strength-based reactions, and random selection without immediate repeats.
+- Emoji-led Tamil Meme Corner with eight animated personalities: Skull, Clown, Sigma, Chad, Big Brain, Frog, Crying Face, and Fire. Captions include English and Tanglish, with category filters and a Random Roast action.
+- Password-free share sheet, WhatsApp sharing, caption copy, and locally rendered PNG meme downloads. Image sharing and gallery display do not depend on meme photographs or third-party image URLs.
+- Responsive comic-style interface, keyboard focus styles, and reduced-motion support.
 
-## Photo library
+## Meme experience
 
-The app includes **16 distinct licensed photographs**: ten Vijay event photographs, one TVK politician photograph, and five Rajinikanth photographs. They are locally hosted under `public/memes/`; the photo manifest includes the source, license, credit and alt text. The gallery displays **PHOTO NEEDED** rather than an illustration when a category has no verified image.
-
-See [public/memes/README.md](public/memes/README.md) for the image-by-image sources and remaining photo target. Current category status: Thalapathy 10/10; TVK 1/10; Vadivelu 0/10; Rajinikanth 5/5; Goundamani/Senthil 0/5; General Tamil 0/10. **34 images remain to reach the requested 50**, and no cinema screenshots or scraped social images are included.
+Reaction cards use emoji and text-based artwork only. The older locally hosted photo library and its source/license notes remain in the repository for provenance, but the current app components and meme export code do not load those photographs. No external meme-image URLs are requested.
 
 ## Privacy and password analysis
 
 The checker stores password state only in React memory while the page is open. It does not send passwords in network requests or write them to localStorage, sessionStorage, cookies, logs, share text, share images or URLs. Only the interface language is saved. Use Clear or close the tab to discard the entered password.
 
-The score is an educational estimate based on zxcvbn plus visible pattern checks. Guess times depend on one offline slow-hash scenario; they do not promise real-world safety. The zxcvbn estimator is deferred until a password is entered and retained as its own production chunk. Its dictionary is still large: approximately 820 KB minified (393 KB gzip), which triggers Vite's size warning. The attempted modular replacement made the deferred transfer larger and was rejected to preserve the fuller estimator. Gallery images are lazy-loaded; the current local photo files total about 3 MB.
+The score is an educational estimate based on zxcvbn plus visible pattern checks. Guess times depend on one offline slow-hash scenario; they do not promise real-world safety. The zxcvbn estimator is deferred until a password is entered and retained as its own production chunk. Its dictionary is still large: approximately 820 KB minified (393 KB gzip), which triggers Vite's size warning. The attempted modular replacement made the deferred transfer larger and was rejected to preserve the fuller estimator.
 
 ## Vercel deployment
 
